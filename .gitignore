@@ -1,0 +1,5 @@
+pipeline/data/
+pipeline/output/
+__pycache__/
+*.pyc
+.DS_Store

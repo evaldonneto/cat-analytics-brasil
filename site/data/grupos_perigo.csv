@@ -1,0 +1,10 @@
+grupo,nome,perigos
+G1,Seca e estiagem,Seca / Estiagem
+G2,Granizo,Granizo
+G3,"Vendaval, ciclone e tornado","Vendaval / Ciclone, Tornado"
+G4,"Chuva, inundação e alagamento","Inundação, Enxurrada, Alagamento, Chuvas Intensas"
+G5,Movimento de massa,Movimento de Massa
+G6,Geada e onda de frio,Onda de Frio / Geada
+G7,Outros perigos naturais,"Incêndio Florestal, Onda de Calor, Erosão, Sismo"
+G8,Choque sem evento relevante,—
+AT,Atritional (sinistro do dia a dia),—

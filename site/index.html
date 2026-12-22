@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cat Analytics Brasil — riscos, desastres e sinistros</title>
+<meta name="description" content="Painel público de risco catastrófico no Brasil: desastres naturais (S2iD), sinistros de seguro (SUSEP), clima (NASA POWER), perfil de cedentes e burning cost de layers XL.">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cat Analytics">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="dash-root">
+  <div class="site-top">
+    <span class="marca"><img src="icon.svg" alt="">Cat Analytics Brasil</span>
+    <span>Dados públicos · atualizado em <b id="atualizado">—</b></span>
+  </div>
+
+<div class="ca">
+  <header id="topo">
+    <h1>Cat Analytics Brasil: riscos, desastres e sinistros</h1>
+    <p class="ca-take">Entre <b data-draw="tk_ano_ini">—</b> e <b data-draw="tk_ano_fim">—</b>, <b data-draw="tk_local">—</b> teve <b data-draw="tk_registros" data-source="desastres_mun_ano">—</b> registros de desastre natural (<b data-draw="tk_perigo">—</b>) com prejuízo reportado de <b data-draw="tk_prejuizo" data-source="desastres_mun_ano">—</b>. Nos ramos com exposição cat, a sinistralidade direta foi de <b data-draw="tk_lr" data-source="susep_ano">—</b>.</p>
+  </header>
+
+  <div class="ca-filters" id="filtros">
+    <label>De<select data-draw="f_ano_ini" aria-label="Ano inicial"></select></label>
+    <label>Até<select data-draw="f_ano_fim" aria-label="Ano final"></select></label>
+    <label>UF<select data-draw="f_uf" data-source="geo_uf" aria-label="UF"></select></label>
+    <label>Perigo<select data-draw="f_perigo" data-source="desastres_uf_mes" aria-label="Perigo"></select></label>
+    <label>Segmento<select data-draw="f_seg" data-source="segmentos" aria-label="Segmento"></select></label>
+    <label>Seguradora<select data-draw="f_cia" data-source="seguradoras" aria-label="Seguradora"></select></label>
+    <button class="ca-btn ca-reset" type="button">Limpar filtros</button>
+  </div>
+
+  <nav class="ca-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="mapa" aria-selected="true">Mapa e cidades</button>
+    <button type="button" role="tab" data-tab="perigos-seg" aria-selected="false">Perigos e segmentos</button>
+    <button type="button" role="tab" data-tab="series" aria-selected="false">Séries mensais</button>
+    <button type="button" role="tab" data-tab="seguradoras" aria-selected="false">Seguradoras</button>
+    <button type="button" role="tab" data-tab="eventos" aria-selected="false">Maiores eventos</button>
+    <button type="button" role="tab" data-tab="colocacao" aria-selected="false">Cedente</button>
+    <button type="button" role="tab" data-tab="layers" aria-selected="false">Perdas e layers</button>
+    <button type="button" role="tab" data-tab="sazonalidade" aria-selected="false">Frequência e sazonalidade</button>
+    <button type="button" role="tab" data-tab="macro" aria-selected="false">ENSO, câmbio e inflação</button>
+    <button type="button" role="tab" data-tab="metodo" aria-selected="false">Método e fontes</button>
+  </nav>
+
+  <section class="ca-sec" id="mapa" data-panel="mapa">
+    <p class="ca-intro"><b>Onde acontecem os desastres e onde está o sinistro.</b> O mapa mostra os registros de desastre por município (fonte S2iD) ou os números de seguro por UF (fonte SUSEP, que não abre por município). Abaixo, o ranking das cidades e a ficha de cada uma.</p>
+    <div class="ca-tiles">
+      <div class="ca-tile"><span class="lbl">Prêmio direto</span><span class="val" data-draw="k_premio" data-source="susep_ano">—</span><span class="sub">ramos com exposição cat, R$ dez/2025</span></div>
+      <div class="ca-tile"><span class="lbl">Sinistro direto</span><span class="val" data-draw="k_sinistro" data-source="susep_ano">—</span><span class="sub">ramos com exposição cat, R$ dez/2025</span></div>
+      <div class="ca-tile"><span class="lbl">Sinistralidade direta</span><span class="val" data-draw="k_lr" data-source="susep_ano">—</span><span class="sub">sinistro ÷ prêmio direto</span></div>
+      <div class="ca-tile"><span class="lbl">Registros de desastre</span><span class="val" data-draw="k_registros" data-source="desastres_mun_ano">—</span><span class="sub">município × ocorrência, S2iD</span></div>
+      <div class="ca-tile"><span class="lbl">Prejuízo reportado</span><span class="val" data-draw="k_prejuizo" data-source="desastres_mun_ano">—</span><span class="sub">danos + prejuízos, R$ dez/2025</span></div>
+      <div class="ca-tile"><span class="lbl">Óbitos</span><span class="val" data-draw="k_mortos" data-source="desastres_mun_ano">—</span><span class="sub">declarados no S2iD</span></div>
+    </div>
+    <div class="ca-grid wide">
+      <div class="ca-card" id="card-mapa">
+        <h2>Mapa</h2>
+        <div class="ca-row" role="group" aria-label="Métrica do mapa">
+          <button type="button" class="ca-btn" data-metrica="registros" aria-pressed="true">Registros por município</button>
+          <button type="button" class="ca-btn" data-metrica="prejuizo" aria-pressed="false">Prejuízo reportado por município</button>
+          <button type="button" class="ca-btn" data-metrica="sinistralidade" aria-pressed="false">Sinistralidade por UF</button>
+          <button type="button" class="ca-btn" data-metrica="sinistro" aria-pressed="false">Sinistro direto por UF</button>
+        </div>
+        <p class="ca-note">Quanto mais escuro, maior o valor; cinza é município sem registro. As classes separam os municípios por faixas de percentil. No modo município, toque ou clique para abrir a ficha da cidade; no modo UF, para filtrar a UF.</p>
+        <div class="ca-map" data-draw="mapa" data-source="geo_municipios geo_uf desastres_mun_ano susep_ano"></div>
+      </div>
+      <div class="ca-card" id="card-perigos">
+        <h2>Registros por perigo</h2>
+        <p class="ca-note">Contagem de registros no período; o rótulo mostra também o prejuízo reportado. Clique num perigo para filtrar.</p>
+        <div class="ca-bars" data-draw="perigos" data-source="desastres_mun_ano"></div>
+      </div>
+    </div>
+    <div class="ca-grid wide">
+      <div class="ca-card" id="card-cidades">
+        <h2>Cidades com mais desastres</h2>
+        <p class="ca-note">As 50 primeiras pela métrica do mapa (registros ou prejuízo reportado), na UF e no perigo filtrados. Busque qualquer cidade pelo nome. "× média da UF" compara a cidade com a média dos municípios do mesmo estado.</p>
+        <input type="search" class="ca-busca-cid" placeholder="Buscar cidade (ex.: Petrópolis)" aria-label="Buscar cidade">
+        <div class="ca-tablebox">
+          <table>
+            <thead><tr><th class="n">#</th><th>Município</th><th>UF</th><th class="n">Registros</th><th class="n">Prejuízo reportado</th><th class="n">Óbitos</th><th>Perigo principal</th><th class="n">× média da UF</th></tr></thead>
+            <tbody data-draw="t_cidades" data-source="desastres_mun_ano geo_municipios"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ca-card" id="card-cidade">
+        <h2>Ficha da cidade</h2>
+        <div data-draw="cid_card" data-source="desastres_mun_ano geo_municipios"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="perigos-seg" data-panel="perigos-seg" hidden>
+    <p class="ca-intro"><b>Quanto do sinistro vem de catástrofe, de que perigo e em que segmento.</b> O sinistro direto de cada UF, segmento e mês é dividido em <b>atritional</b> (o nível normal, a mediana dos 12 meses anteriores) e <b>perda acima do normal</b>. A parte acima do normal é atribuída aos perigos com desastre relevante registrado no S2iD na mesma UF, no mês ou no anterior. É uma estimativa feita com dados públicos, até 2024 (último ano do Atlas). O método completo está em "Método e fontes".</p>
+    <div class="ca-tiles">
+      <div class="ca-tile"><span class="lbl">Sinistro direto</span><span class="val" data-draw="p_sin" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub" data-draw="p_escopo" data-source="segmentos">—</span></div>
+      <div class="ca-tile"><span class="lbl">Perda cat estimada</span><span class="val" data-draw="p_cat" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub" data-draw="p_periodo">—</span></div>
+      <div class="ca-tile"><span class="lbl">Contribuição cat nas perdas</span><span class="val" data-draw="p_catpct" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub">perda cat estimada ÷ sinistro direto</span></div>
+      <div class="ca-tile"><span class="lbl">Atritional</span><span class="val" data-draw="p_at" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub">sinistro do dia a dia: a parte de cada mês que fica até o nível normal (mediana dos 12 meses anteriores)</span></div>
+      <div class="ca-tile"><span class="lbl">Choque sem evento relevante</span><span class="val" data-draw="p_g8" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub">pico sem desastre registrado: grande risco, reserva ou evento não registrado</span></div>
+      <div class="ca-tile"><span class="lbl">Perigo que mais pesou</span><span class="val" data-draw="p_top" data-source="atrib_seg_uf_ano atrib_cia_ano">—</span><span class="sub">na perda cat estimada</span></div>
+    </div>
+    <div class="ca-card" id="card-seg-comp">
+      <h2>Composição do sinistro por segmento</h2>
+      <div class="ca-row" role="group" aria-label="Escala das barras">
+        <button type="button" class="ca-btn" data-pmodo="pct" aria-pressed="true">Percentual de cada segmento</button>
+        <button type="button" class="ca-btn" data-pmodo="abs" aria-pressed="false">Valor absoluto (compara tamanhos)</button>
+      </div>
+      <p class="ca-note">Cada barra é o sinistro direto do segmento no período, dividido em atritional, perda cat por perigo e choque sem evento. O rótulo mostra o total e a parcela cat. Clique num segmento para filtrar.</p>
+      <div class="ca-chart" data-draw="p_seg_bars" data-source="atrib_seg_uf_ano atrib_cia_ano segmentos"></div>
+    </div>
+    <div class="ca-grid">
+      <div class="ca-card" id="card-heat-seg">
+        <h2>Onde cada perigo pesa: segmento × perigo</h2>
+        <p class="ca-note">Perda estimada acima do normal (R$ dez/2025). A cor compara todas as células entre si; o número na célula é a participação do perigo no segmento (soma 100% por linha). À direita, o total do segmento.</p>
+        <div class="ca-chart" data-draw="p_heat_seg" data-source="atrib_seg_uf_ano atrib_cia_ano segmentos"></div>
+      </div>
+      <div class="ca-card" id="card-heat-uf">
+        <h2>Onde cada perigo pesa: UF × perigo</h2>
+        <div class="ca-row" role="group" aria-label="Métrica do mapa de calor por UF">
+          <button type="button" class="ca-btn" data-pufmet="seguro" aria-pressed="true">Perda estimada no seguro</button>
+          <button type="button" class="ca-btn" data-pufmet="s2id" aria-pressed="false">Prejuízo reportado (S2iD)</button>
+        </div>
+        <p class="ca-note">O filtro de segmento vale para a perda no seguro; o prejuízo reportado não depende do segmento. O número na célula é a participação do perigo na UF. Clique numa UF para filtrar.</p>
+        <div class="ca-chart" data-draw="p_heat_uf" data-source="atrib_seg_uf_ano desastres_uf_mes"></div>
+      </div>
+    </div>
+    <div class="ca-card" id="card-heat-per">
+      <h2>Onde cada perigo acontece: perigo × UF</h2>
+      <div class="ca-row" role="group" aria-label="Métrica do mapa de calor por perigo">
+        <button type="button" class="ca-btn" data-pufmet="seguro" aria-pressed="true">Perda estimada no seguro</button>
+        <button type="button" class="ca-btn" data-pufmet="s2id" aria-pressed="false">Prejuízo reportado (S2iD)</button>
+      </div>
+      <p class="ca-note">A leitura inversa do mapa acima: o número na célula é a parcela do perigo que caiu em cada UF (soma 100% por linha). Responde, por exemplo, em que estados se concentra a perda por granizo. UFs ordenadas da maior para a menor perda; à direita, o total do perigo.</p>
+      <div class="ca-chart" data-draw="p_heat_per" data-source="atrib_seg_uf_ano desastres_uf_mes"></div>
+    </div>
+    <div class="ca-grid">
+      <div class="ca-card" id="card-box-seg">
+        <h2>Tamanho das perdas cat por segmento</h2>
+        <p class="ca-note">Cada ponto da distribuição é a perda cat estimada de um segmento numa UF num mês (soma de todas as seguradoras). Caixa: metade central (P25 a P75); traço escuro: mediana; linha: P10 a P90; círculo: maior perda. Escala logarítmica: cada marca vale dez vezes a anterior. O filtro de perigo restringe ao grupo do perigo. A SUSEP não publica sinistro individual, então este é o menor "tamanho de perda" possível com dados públicos.</p>
+        <div class="ca-chart" data-draw="p_box_seg" data-source="atrib_mes segmentos"></div>
+      </div>
+      <div class="ca-card" id="card-box-per">
+        <h2>Tamanho dos desastres por perigo</h2>
+        <p class="ca-note">Prejuízo reportado por registro do S2iD (um município numa ocorrência), só registros com prejuízo. Mesma leitura do boxplot ao lado. Clique num perigo para filtrar.</p>
+        <div class="ca-chart" data-draw="p_box_per" data-source="desastres_registros"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="series" data-panel="series" hidden>
+    <p class="ca-intro"><b>Como as perdas evoluem mês a mês e o que as explica.</b> Sinistralidade, contribuição de cada perigo para as perdas acima do normal, prejuízo dos desastres e anomalias de clima, na UF e no segmento filtrados.</p>
+    <div class="ca-grid wide">
+      <div class="ca-card" id="card-comp-mes">
+        <h2>Contribuição de cada perigo para as perdas acima do normal</h2>
+        <p class="ca-note">Perda mensal acima do normal (R$ dez/2025), empilhada pelo perigo atribuído. Cinza: choque sem desastre relevante registrado. Até 2024.</p>
+        <div class="ca-chart" data-draw="s_comp" data-source="atrib_mes"></div>
+      </div>
+      <div class="ca-card" id="card-comp-tot">
+        <h2>Participação no sinistro do período</h2>
+        <p class="ca-note">Todo o sinistro direto, incluindo o atritional.</p>
+        <div class="ca-bars" data-draw="s_comp_tot" data-source="atrib_mes"></div>
+      </div>
+    </div>
+    <div class="ca-card" id="card-lr">
+      <h2>Sinistralidade direta mensal</h2>
+      <p class="ca-note">Sinistro direto ÷ prêmio direto do mês, ramos com exposição cat, na UF e no segmento filtrados. A série mensal não abre por seguradora.</p>
+      <div class="ca-chart" data-draw="s_lr" data-source="susep_mes"></div>
+    </div>
+    <div class="ca-card" id="card-desastre-mes">
+      <h2>Prejuízo reportado de desastres por mês</h2>
+      <p class="ca-note">Soma do prejuízo declarado no S2iD (R$ dez/2025), na UF e no perigo filtrados.</p>
+      <div class="ca-chart" data-draw="s_desastre" data-source="desastres_uf_mes"></div>
+    </div>
+    <div class="ca-card" id="card-clima">
+      <h2>Anomalia climática mensal na UF</h2>
+      <p class="ca-note">Desvios-padrão (z) em relação à média do mesmo mês em 2001–2025: precipitação acumulada e rajada máxima de vento a 10 m. NASA POWER, grade de 1,5°.</p>
+      <div class="ca-chart" data-draw="s_clima" data-source="clima_uf_mes"></div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="seguradoras" data-panel="seguradoras" hidden>
+    <p class="ca-intro"><b>Quem é quem no mercado, por segmento.</b> Primeiro o mercado dividido por segmento; depois cada seguradora, com a composição do seu sinistro. Marque seguradoras para compará-las lado a lado.</p>
+    <div class="ca-card" id="card-segs">
+      <h2>Mercado por segmento</h2>
+      <p class="ca-note"><b>Participação</b> é o prêmio do segmento ÷ prêmio de todos os ramos com exposição cat. <b>Concentração</b> é a fatia do prêmio do segmento nas três maiores seguradoras dele. <b>% cat</b> é a perda cat estimada ÷ sinistro do segmento (até 2024). Clique para filtrar o segmento.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Segmento</th><th class="n">Prêmio direto</th><th class="n">Participação</th><th class="n">Sinistro direto</th><th class="n">Sinistralidade</th><th class="n">Seguradoras</th><th class="n">Concentração (3 maiores)</th><th class="n">% cat</th></tr></thead>
+          <tbody data-draw="t_segs" data-source="susep_ano segmentos atrib_seg_uf_ano"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ca-card" id="card-cmp">
+      <div class="ca-row"><h2>Comparação de seguradoras</h2><button type="button" class="ca-btn ca-cmp-limpa">Limpar comparação</button></div>
+      <p class="ca-note">Mesmo período, UF e segmento dos filtros. Taxa de cessão e solvência vêm das tabelas de resseguro e capital da SUSEP (ver aba Cedente).</p>
+      <div data-draw="cmp_card" data-source="susep_ano seguradoras atrib_cia_ano cedente_resseguro cedente_capital segmentos"></div>
+    </div>
+    <div class="ca-card" id="card-cias">
+      <h2>Seguradoras nos ramos com exposição cat</h2>
+      <p class="ca-note"><b>Participação no prêmio</b>: fatia da seguradora no prêmio direto de todas as seguradoras, no período, UF e segmento filtrados. <b>% cat</b> e <b>composição</b>: quanto do sinistro da seguradora é atritional, perda cat por perigo ou choque sem evento; cada seguradora herda a composição do mercado na mesma UF, segmento e mês (a UF filtrada não se aplica a essas duas colunas). Clique no nome para filtrar a seguradora.</p>
+      <div data-draw="leg_comp"></div>
+      <input type="search" class="ca-busca-cia" placeholder="Buscar seguradora" aria-label="Buscar seguradora">
+      <div class="ca-tablebox">
+        <table class="ca-t-cias">
+          <thead><tr>
+            <th>Comparar</th>
+            <th><button type="button" data-sort="nome">Seguradora</button></th>
+            <th class="n"><button type="button" data-sort="premio">Prêmio direto</button></th>
+            <th class="n"><button type="button" data-sort="share">Participação no prêmio</button></th>
+            <th class="n"><button type="button" data-sort="sin">Sinistro direto</button></th>
+            <th class="n"><button type="button" data-sort="lr">Sinistralidade</button></th>
+            <th class="n"><button type="button" data-sort="catpct">% cat</button></th>
+            <th>Composição do sinistro</th>
+          </tr></thead>
+          <tbody data-draw="t_cias" data-source="susep_ano seguradoras atrib_cia_ano"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="eventos" data-panel="eventos" hidden>
+    <p class="ca-intro"><b>Os maiores desastres e o que eles custaram ao seguro.</b> Cada linha é um perigo numa UF num mês. O prejuízo reportado vem do S2iD e não depende do segmento. A perda estimada no seguro vem da SUSEP e muda com o filtro de segmento.</p>
+    <div class="ca-card" id="card-eventos">
+      <div class="ca-row" role="group" aria-label="Ordenar eventos">
+        <button type="button" class="ca-btn" data-evord="prej" aria-pressed="true">Ordenar por prejuízo reportado</button>
+        <button type="button" class="ca-btn" data-evord="seguro" aria-pressed="false">Ordenar por perda estimada no seguro</button>
+      </div>
+      <p class="ca-note"><b>Perda estimada no seguro</b>: perda acima do normal atribuída ao grupo do perigo (por exemplo, inundação, enxurrada, alagamento e chuvas intensas juntos) na UF, no mês do evento e no seguinte, no segmento filtrado; até 2024. A sinistralidade do mês fica em vermelho quando passa de <b data-draw="lim_lr">—</b> a média da UF. É um cruzamento indicativo. Clique para filtrar a UF e o perigo.</p>
+      <div class="ca-tablebox">
+        <table class="ca-t-eventos">
+          <thead><tr>
+            <th>Mês</th><th>UF</th><th>Perigo</th>
+            <th class="n">Municípios</th><th class="n">Prejuízo reportado (S2iD)</th><th class="n">Perda estimada no seguro</th><th class="n">Óbitos</th>
+            <th class="n">Sinistralidade no mês</th><th class="n">Sinistralidade média</th>
+            <th class="n">z precipitação</th><th class="n">z vento</th>
+          </tr></thead>
+          <tbody data-draw="t_eventos" data-source="desastres_uf_mes susep_mes clima_uf_mes atrib_mes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="colocacao" data-panel="colocacao" hidden>
+    <p class="ca-intro"><b>O perfil da cedente para uma colocação.</b> Quanto ela cede, quanto recupera, a folga de capital, a retenção e onde está a carteira. Escolha a seguradora no filtro (sem escolha: o mercado inteiro). Segmentos patrimoniais e rurais, sem auto casco.</p>
+    <h2 data-draw="c_nome" data-source="seguradoras">—</h2>
+    <div class="ca-tiles">
+      <div class="ca-tile"><span class="lbl">Prêmio direto 12 meses</span><span class="val" data-draw="c_p12" data-source="perda_cat_cedente">—</span><span class="sub" data-draw="c_p12_mes" data-source="perda_cat_cedente">—</span></div>
+      <div class="ca-tile"><span class="lbl">Taxa de cessão</span><span class="val" data-draw="c_cessao" data-source="cedente_resseguro">—</span><span class="sub" data-draw="c_cessao_ano" data-source="cedente_resseguro">—</span></div>
+      <div class="ca-tile"><span class="lbl">Recuperação ÷ custo de resseguro</span><span class="val" data-draw="c_recup" data-source="cedente_resseguro">—</span><span class="sub">acumulado no período: quanto voltou do que foi cedido</span></div>
+      <div class="ca-tile"><span class="lbl">Índice de solvência</span><span class="val" data-draw="c_solv" data-source="cedente_capital">—</span><span class="sub" data-draw="c_solv_sub" data-source="cedente_capital">—</span></div>
+      <div class="ca-tile"><span class="lbl">Limite de retenção</span><span class="val" data-draw="c_lim" data-source="cedente_capital">—</span><span class="sub">maior limite vigente informado à SUSEP nos ramos cat</span></div>
+      <div class="ca-tile"><span class="lbl">Concentração geográfica</span><span class="val" data-draw="c_top3" data-source="susep_ano">—</span><span class="sub" data-draw="c_top3_sub" data-source="susep_ano">—</span></div>
+    </div>
+    <div class="ca-card" id="card-ced-seg">
+      <h2>Resseguro por segmento</h2>
+      <p class="ca-note">No período filtrado, R$ dez/2025. <b>Taxa de cessão</b>: custo de resseguro ÷ prêmio direto. <b>Recuperação ÷ custo</b>: acima de 100% o resseguro devolveu mais do que custou. <b>Sinistralidade</b>: sinistro ocorrido ÷ prêmio direto. Clique para filtrar o segmento.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Segmento</th><th class="n">Prêmio direto</th><th class="n">Custo de resseguro</th><th class="n">Taxa de cessão</th><th class="n">Recuperação</th><th class="n">Recuperação ÷ custo</th><th class="n">Sinistralidade</th><th class="n">Limite de retenção</th></tr></thead>
+          <tbody data-draw="t_ced_seg" data-source="cedente_resseguro cedente_capital segmentos"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ca-grid">
+      <div class="ca-card" id="card-conc">
+        <h2>Onde está o prêmio e o que acontece lá</h2>
+        <p class="ca-note">Prêmio direto da carteira por UF no período, ao lado da frequência e da severidade dos desastres na UF. O filtro de perigo se aplica às colunas de desastre. Clique numa UF para filtrar.</p>
+        <div class="ca-tablebox">
+          <table>
+            <thead><tr><th>UF</th><th class="n">Prêmio direto</th><th class="n">Participação</th><th class="n">Registros por ano</th><th class="n">Prejuízo reportado por ano</th><th>Perigo mais frequente</th></tr></thead>
+            <tbody data-draw="t_conc" data-source="susep_ano desastres_uf_mes"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ca-card" id="card-ress">
+        <h2>Custo e recuperação de resseguro por ano</h2>
+        <p class="ca-note">Prêmio cedido (custo) e sinistros recuperados de resseguradores, todos os contratos da cedente (proporcionais e não proporcionais juntos). O ano corrente é parcial.</p>
+        <div class="ca-chart" data-draw="c_ress" data-source="cedente_resseguro"></div>
+      </div>
+    </div>
+    <div class="ca-card ca-method" id="card-fontes-ced">
+      <h2>De onde vêm estes números</h2>
+      <p class="ca-note">Todas da Base Completa do Sistema de Estatísticas da SUSEP (arquivo BaseCompleta.zip). O dicionário dos campos é a tabela Ses_campos.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Tabela</th><th>Campos usados</th><th>O que mede</th></tr></thead>
+          <tbody>
+            <tr><td>Ses_seguros</td><td>premio_direto, despesa_resseguros, receita_resseguro, sinistro_ocorrido</td><td>Compra de resseguro por seguradora, ramo e mês: prêmio cedido (custo) e sinistro recuperado (receita).</td></tr>
+            <tr><td>Ses_pl_margem</td><td>plajustado, NovoPla, CMR</td><td>Patrimônio líquido ajustado e capital mínimo requerido, para o índice de solvência.</td></tr>
+            <tr><td>Ses_limite_ret</td><td>coramo, valor</td><td>Limite técnico de retenção por ramo informado pela seguradora.</td></tr>
+            <tr><td>SES_UF2</td><td>premio_dir, sin_dir, UF</td><td>Prêmio e sinistro diretos por UF, base da concentração geográfica e das perdas mensais.</td></tr>
+            <tr><td>Ses_cias e Ses_ramos</td><td>coenti, noenti; coramo, noramo</td><td>Nomes das seguradoras e dos ramos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="layers" data-panel="layers" hidden>
+    <p class="ca-intro"><b>Quanto um contrato de excesso de danos (XL) teria pago no passado.</b> Você escolhe a retenção e o limite; o painel aplica o layer sobre a perda mensal estimada da seguradora e mostra o custo médio por ano (burning cost).</p>
+    <div class="ca-card" id="card-layer-intro">
+      <div class="ca-filters plain">
+        <label>Retenção (% do prêmio 12 meses)<input type="number" class="ca-in-ret" min="0" max="1000" step="1" inputmode="decimal" aria-label="Retenção em porcentagem do prêmio"></label>
+        <label>Limite (% do prêmio 12 meses)<input type="number" class="ca-in-lim" min="0" max="1000" step="1" inputmode="decimal" aria-label="Limite em porcentagem do prêmio"></label>
+        <label class="ca-chk"><span>Ajuste as-if</span><span><input type="checkbox" class="ca-in-asif"> trazer cada perda à carteira atual</span></label>
+      </div>
+      <p class="ca-note">A perda mensal estimada é o sinistro direto do mês acima da mediana dos 12 meses anteriores, nos segmentos patrimoniais e rurais da seguradora (sem escolha: soma das seguradoras). Serve para ordem de grandeza e comparação, não para precificar: junta todos os eventos do mês, não respeita hours clause, inclui reforço de reserva e grande sinistro de risco, e é bruta de cessão.</p>
+    </div>
+    <div class="ca-tiles">
+      <div class="ca-tile"><span class="lbl">Retenção</span><span class="val" data-draw="b_ret" data-source="perda_cat_cedente">—</span><span class="sub">em R$, sobre o prêmio atual</span></div>
+      <div class="ca-tile"><span class="lbl">Limite</span><span class="val" data-draw="b_lim" data-source="perda_cat_cedente">—</span><span class="sub">em R$, sobre o prêmio atual</span></div>
+      <div class="ca-tile"><span class="lbl">Burning cost anual</span><span class="val" data-draw="b_bc" data-source="perda_cat_cedente">—</span><span class="sub">perda média no layer por ano</span></div>
+      <div class="ca-tile"><span class="lbl">Burning cost ÷ prêmio</span><span class="val" data-draw="b_bcp" data-source="perda_cat_cedente">—</span><span class="sub">taxa pura sobre o prêmio da carteira</span></div>
+      <div class="ca-tile"><span class="lbl">Burning cost ÷ limite</span><span class="val" data-draw="b_rol" data-source="perda_cat_cedente">—</span><span class="sub">comparável a um rate on line, sem carregamentos</span></div>
+      <div class="ca-tile"><span class="lbl">Anos que atingiram o layer</span><span class="val" data-draw="b_freq" data-source="perda_cat_cedente">—</span><span class="sub" data-draw="b_anos" data-source="perda_cat_cedente">—</span></div>
+    </div>
+    <div class="ca-grid">
+      <div class="ca-card" id="card-exemplo">
+        <h2>Exemplo com os números atuais</h2>
+        <ol class="ca-passos">
+          <li><b>Prêmio de referência.</b> A carteira tem <b data-draw="ex_p12" data-source="perda_cat_cedente">—</b> de prêmio direto nos últimos 12 meses. Retenção e limite são definidos como fração dele.</li>
+          <li><b>Retenção (prioridade).</b> Com retenção de <b data-draw="ex_retpct" data-source="perda_cat_cedente">—</b>, a seguradora paga sozinha os primeiros <b data-draw="ex_ret" data-source="perda_cat_cedente">—</b> de cada perda.</li>
+          <li><b>Limite.</b> Com limite de <b data-draw="ex_limpct" data-source="perda_cat_cedente">—</b> (<b data-draw="ex_lim" data-source="perda_cat_cedente">—</b>), o layer cobre a parte da perda entre <b data-draw="ex_ret2" data-source="perda_cat_cedente">—</b> e <b data-draw="ex_topo" data-source="perda_cat_cedente">—</b>. Fala-se "<i>limite xs retenção</i>".</li>
+          <li><b>Uma perda passando pelo layer.</b> O maior mês do período, <b data-draw="ex_mes" data-source="perda_cat_cedente">—</b>, teve perda estimada de <b data-draw="ex_x" data-source="perda_cat_cedente">—</b>. A seguradora retém <b data-draw="ex_retido" data-source="perda_cat_cedente">—</b>, o layer paga <b data-draw="ex_layer" data-source="perda_cat_cedente">—</b> e <b data-draw="ex_acima" data-source="perda_cat_cedente">—</b> passa do limite e volta para a seguradora.</li>
+          <li><b>As-if.</b> Com o ajuste ligado, essa perda foi multiplicada por <b data-draw="ex_fator" data-source="perda_cat_cedente">—</b>, a razão entre o prêmio de hoje e o da época: a mesma perda numa carteira maior custaria mais.</li>
+          <li><b>Burning cost.</b> Somando o que o layer pagaria em cada um dos <b data-draw="ex_anos" data-source="perda_cat_cedente">—</b> anos completos do período, dá <b data-draw="ex_soma" data-source="perda_cat_cedente">—</b>, ou <b data-draw="ex_bc" data-source="perda_cat_cedente">—</b> por ano.</li>
+          <li><b>Rate on line.</b> <b data-draw="ex_bc2" data-source="perda_cat_cedente">—</b> ÷ limite de <b data-draw="ex_lim2" data-source="perda_cat_cedente">—</b> = <b data-draw="ex_rol" data-source="perda_cat_cedente">—</b>. Um ressegurador cobraria acima disso, para cobrir despesas, custo de capital, eventos que não estão no histórico e incerteza.</li>
+        </ol>
+      </div>
+      <div class="ca-card" id="card-diagrama">
+        <h2>A maior perda fatiada pelo layer</h2>
+        <p class="ca-note">Barra cheia: a perda do maior mês. Retângulo tracejado: o layer contratado.</p>
+        <div class="ca-chart" data-draw="ex_diag" data-source="perda_cat_cedente"></div>
+      </div>
+    </div>
+    <div class="ca-card" id="card-layer-chart">
+      <h2>Maior perda mensal de cada ano</h2>
+      <p class="ca-note">Barra destacada: ano em que alguma perda passou da retenção. Linhas tracejadas: retenção e retenção mais limite.</p>
+      <div class="ca-chart" data-draw="b_chart" data-source="perda_cat_cedente"></div>
+    </div>
+    <div class="ca-card" id="card-layer-tab">
+      <h2>Maiores meses de perda</h2>
+      <p class="ca-note">A perda estimada (as-if, se marcado), quanto ela representou do prêmio de 12 meses na época, a UF que mais concentrou a perda e os perigos com registro de desastre nessa UF no mês ou no anterior. Sem nenhum registro, a perda provavelmente não é cat. Clique para filtrar a UF.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Mês</th><th class="n">Perda estimada</th><th class="n">% do prêmio 12 meses</th><th>UF principal</th><th class="n">% na UF</th><th>Registros de desastre na UF</th><th class="n">Perda no layer</th></tr></thead>
+          <tbody data-draw="t_perdas" data-source="perda_cat_cedente desastres_uf_mes"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ca-card" id="card-glossario">
+      <h2>Glossário</h2>
+      <dl class="ca-def">
+        <dt>Atritional</dt><dd>Sinistro frequente e de valor pequeno ou médio, que acontece todo mês (um incêndio, um roubo, uma quebra de máquina). É o oposto da perda cat, rara e concentrada. No painel, é a parte do sinistro de cada mês que fica até o nível normal, a mediana dos 12 meses anteriores.</dd>
+        <dt>Layer</dt><dd>Faixa de perda coberta por um contrato de excesso de danos, descrita como "limite xs retenção".</dd>
+        <dt>Retenção (prioridade)</dt><dd>Parte de cada perda que fica com a seguradora antes de o contrato pagar.</dd>
+        <dt>Limite</dt><dd>Valor máximo que o layer paga por perda.</dd>
+        <dt>Burning cost</dt><dd>Média por ano do que o layer teria pago no histórico. É a taxa pura, sem carregamentos.</dd>
+        <dt>Rate on line</dt><dd>Prêmio do resseguro ÷ limite. Aqui usamos o burning cost no lugar do prêmio, para comparação.</dd>
+        <dt>As-if</dt><dd>Ajuste que traz perdas antigas ao tamanho atual da carteira.</dd>
+        <dt>Reinstatement</dt><dd>Reposição do limite depois de um sinistro, geralmente com prêmio adicional. O cálculo daqui não limita reposições.</dd>
+        <dt>Hours clause</dt><dd>Janela (por exemplo, 72 ou 168 horas) que define o que conta como uma única ocorrência. A estimativa mensal não respeita essa janela.</dd>
+        <dt>OEP e AEP</dt><dd>Curvas de probabilidade da maior perda do ano (OEP) e da soma das perdas do ano (AEP). Precisam de modelo cat; aqui só há o histórico.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="sazonalidade" data-panel="sazonalidade" hidden>
+    <p class="ca-intro"><b>Quando cada perigo acontece e com que frequência.</b> Ajuda a definir a vigência do contrato, a hours clause e quantas reposições de limite (reinstatements) esperar.</p>
+    <div class="ca-card" id="card-heat">
+      <h2>Em que meses cada perigo acontece</h2>
+      <p class="ca-note">Na célula, a parcela dos registros do perigo que cai em cada mês do ano (soma 100% por linha), na UF e no período filtrados. Quanto mais escuro, mais concentrado naquele mês. Clique para filtrar o perigo.</p>
+      <div class="ca-chart" data-draw="z_heat" data-source="desastres_uf_mes"></div>
+    </div>
+    <div class="ca-card" id="card-freq">
+      <h2>Frequência por perigo</h2>
+      <p class="ca-note">Meses com registro por ano indicam quantas ocorrências separadas esperar num ano (ligado a reinstatements e a cobertura por ocorrência versus agregada). O máximo num ano mostra o pior ano do período.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Perigo</th><th class="n">Meses com registro por ano</th><th class="n">Máximo num ano</th><th class="n">Anos com registro</th><th>Mês de pico</th><th class="n">Prejuízo reportado por ano</th></tr></thead>
+          <tbody data-draw="t_freq" data-source="desastres_uf_mes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec" id="macro" data-panel="macro" hidden>
+    <p class="ca-intro"><b>Fatores fora da carteira que mudam o preço e a perda.</b> Clima de grande escala, câmbio e custo de reconstrução.</p>
+    <div class="ca-card" id="card-oni">
+      <h2>El Niño e La Niña (ONI)</h2>
+      <p class="ca-note">Último valor: <b data-draw="m_oni_atual" data-source="macro_mes">—</b>. Acima de <b data-draw="m_oni_lim">—</b> °C é El Niño; abaixo do mesmo valor negativo, La Niña. No Brasil, El Niño tende a trazer excesso de chuva e enchente no Sul e seca no Norte e Nordeste; La Niña tende a trazer seca no Sul, como nas safras 2020–2023, de grande perda no seguro agrícola.</p>
+      <div class="ca-chart" data-draw="m_oni" data-source="macro_mes"></div>
+    </div>
+    <div class="ca-grid">
+      <div class="ca-card" id="card-ptax">
+        <h2>Câmbio (PTAX média do mês)</h2>
+        <p class="ca-note">Contratos cat costumam ser cotados em dólar ou ter capacidade internacional: o câmbio muda limite, prêmio e a comparação com anos anteriores.</p>
+        <div class="ca-chart" data-draw="m_ptax" data-source="macro_mes"></div>
+      </div>
+      <div class="ca-card" id="card-infl">
+        <h2>IPCA e custo de construção (INCC), 12 meses</h2>
+        <p class="ca-note">O INCC acima do IPCA aumenta o custo de reconstrução e a perda por evento além da inflação geral: pede indexação de limites e cuidado com demand surge.</p>
+        <div class="ca-chart" data-draw="m_infl" data-source="macro_mes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ca-sec ca-method" id="metodo" data-panel="metodo" hidden>
+    <div class="ca-card">
+      <h2>Tabelas da SUSEP usadas</h2>
+      <p class="ca-note">Todas da Base Completa do Sistema de Estatísticas (SES), arquivo BaseCompleta.zip. Para saber os ramos existentes, consulte <b>Ses_ramos</b> (código e nome) e <b>Ses_gruposramos</b> (agrupamento oficial); o significado de cada campo está em <b>Ses_campos</b>.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Tabela</th><th>Conteúdo</th><th>Uso no painel</th></tr></thead>
+          <tbody>
+            <tr><td>Ses_ramos</td><td>Código e nome de cada ramo</td><td>Escolha dos ramos com exposição cat (lista abaixo)</td></tr>
+            <tr><td>Ses_gruposramos</td><td>Grupos oficiais de ramos</td><td>Referência para os segmentos</td></tr>
+            <tr><td>Ses_campos</td><td>Dicionário dos campos de todas as tabelas</td><td>Interpretação dos campos</td></tr>
+            <tr><td>Ses_cias</td><td>Código, nome e grupo econômico das seguradoras</td><td>Nomes das seguradoras</td></tr>
+            <tr><td>SES_UF2</td><td>Prêmio e sinistro diretos por seguradora, ramo, UF e mês</td><td>Mapa, séries, seguradoras, perdas e atribuição a perigos</td></tr>
+            <tr><td>Ses_seguros</td><td>Prêmio, sinistro, custo e receita de resseguro por seguradora, ramo e mês</td><td>Aba Cedente e comparação de seguradoras</td></tr>
+            <tr><td>Ses_pl_margem</td><td>Patrimônio líquido ajustado e capital mínimo requerido</td><td>Índice de solvência</td></tr>
+            <tr><td>Ses_limite_ret</td><td>Limite de retenção por seguradora e ramo</td><td>Limite de retenção da cedente</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Ramos escolhidos e segmento de cada um</h3>
+      <p class="ca-note">Prêmio direto de 2024 para dar a dimensão; "sem prêmio" é ramo antigo (run-off) ou sem emissão no ano.</p>
+      <div class="ca-tablebox">
+        <table>
+          <thead><tr><th>Código</th><th>Nome na SUSEP</th><th>Segmento no painel</th><th class="n">Prêmio direto 2024</th></tr></thead>
+          <tbody data-draw="t_ramos" data-source="ramos"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="ca-card">
+      <h2>O que cada número significa</h2>
+      <ul>
+        <li><b>Prêmio e sinistro diretos</b>: SUSEP SES, tabela SES_UF2. O sinistro direto inclui a variação de provisões e pode ser negativo num mês de reversão. A base não traz causa nem perigo.</li>
+        <li><b>Registros de desastre</b>: Atlas Digital de Desastres no Brasil (MIDR, base S2iD), de 1991 a 2024. Cada registro é um município afetado por uma ocorrência. Desastres tecnológicos e biológicos ficaram de fora.</li>
+        <li><b>Prejuízo reportado</b>: danos materiais mais prejuízos econômicos públicos e privados declarados pelo município. Não é perda segurada nem auditada; serve para comparar severidade.</li>
+        <li><b>Clima</b>: NASA POWER (reanálise MERRA-2), 2001–2025, grade de 1,5° agregada por UF.</li>
+        <li><b>Correção monetária</b>: IPCA (BCB, série 433), valores em R$ de dezembro de 2025.</li>
+      </ul>
+      <h3>Como a perda é atribuída a perigos</h3>
+      <ul>
+        <li>Para cada UF, segmento e mês, soma-se o sinistro direto de todas as seguradoras. A <b>linha de base</b> é a mediana dos 12 meses anteriores; o que fica abaixo dela é <b>atritional</b>.</li>
+        <li>Só conta como <b>choque</b> o mês que fica ao menos 50% acima da base; variações menores ficam no atritional.</li>
+        <li>O choque é repartido entre os grupos de perigo com desastre <b>relevante</b> (ao menos R$ 20 milhões de prejuízo reportado na UF) no mês ou no anterior, proporcionalmente ao prejuízo de cada perigo. Sem evento relevante, fica como <b>choque sem evento relevante</b>.</li>
+        <li>Cada seguradora herda a composição do mercado na mesma UF, segmento e mês. A atribuição vai até 2024, último ano do Atlas.</li>
+        <li>Limitações: um grande sinistro de risco num mês com desastre relevante será contado como cat; desastre não registrado no S2iD vira choque sem evento; seca tem registros longos e pode atrair perda de outras causas.</li>
+      </ul>
+      <h3>Informações de colocação</h3>
+      <ul>
+        <li><b>Taxa de cessão e recuperação</b>: tabela Ses_seguros, desde 2014. Juntam todos os contratos da cedente (quota-parte, excedente, XL), sem separar o cat.</li>
+        <li><b>Solvência</b>: PL ajustado ÷ capital mínimo requerido, tabela Ses_pl_margem.</li>
+        <li><b>Limite de retenção</b>: tabela Ses_limite_ret, só limites informados desde 2025. É a retenção por risco, não a do cat XL.</li>
+        <li><b>Perda mensal estimada e burning cost</b>: excesso sobre a mediana dos 12 meses anteriores na série da seguradora. Não inclui reinstatements, carregamentos nem custo de capital.</li>
+        <li><b>ENSO</b>: ONI mensal da NOAA. <b>Câmbio</b>: PTAX média do mês (BCB, série 3698). <b>Inflação</b>: IPCA (série 433) e INCC (série 192), em 12 meses.</li>
+      </ul>
+      <h3>O que uma colocação cat pede e não está em dado público</h3>
+      <ul>
+        <li>Exposição por localização (TIV, COPE, geocodificação) e a qualidade dessa base.</li>
+        <li>Saída de modelo cat (AAL, curvas OEP e AEP, PML por período de retorno), com versão do modelo e base de perda.</li>
+        <li>Perdas por evento e por ocorrência da cedente, com data e causa, respeitando a hours clause.</li>
+        <li>Programa de resseguro atual: estrutura, retenção do cat XL, layers, reinstatements e participantes.</li>
+      </ul>
+      <h3>Limitações gerais</h3>
+      <ul>
+        <li>Alguns registros de "movimento de massa" em Maceió (2018–2021) são subsidência ligada à mineração, não perigo natural.</li>
+        <li>Os dados do seguro rural do MAPA (apólice × causa × município) ainda não entraram.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+  <footer class="site-foot">
+    Fontes: SUSEP (Sistema de Estatísticas, Base Completa), MIDR / Atlas Digital de Desastres no Brasil (S2iD), NASA POWER, Banco Central do Brasil (SGS), NOAA PSL (ONI), IBGE / geodata-br. Valores corrigidos pelo IPCA. Estimativas indicativas, feitas só com dados públicos: não substituem modelo cat nem dados da cedente.
+  </footer>
+</div>
+
+<script src="js/d3.v7.min.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/core.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/cidades.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/perigos.js"></script>
+<script src="js/tabelas.js"></script>
+<script src="js/colocacao.js"></script>
+<script src="js/extra.js"></script>
+<script>
+  fetch('data/build.json', { cache: 'no-cache' }).then((r) => r.json()).then((b) => {
+    const d = new Date(b.atualizado);
+    document.getElementById('atualizado').textContent = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
